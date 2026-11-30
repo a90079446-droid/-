@@ -117,7 +117,8 @@ pre{margin:0;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;
   <h2 class="sec">얼굴을 진짜로 고정하려면</h2>
   <div class="pcard"><ol class="steps">
    <li>첫 장들 중 <b>얼굴이 가장 마음에 드는 이미지</b>를 하나 고릅니다.</li>
-   <li>다음부터는 그 이미지를 <b>참조 이미지</b>로 첨부하고 프롬프트를 붙여 넣습니다.</li>
+   <li>다음부터는 그 이미지를 <b>참조 이미지</b>로 첨부하고 프롬프트를 붙여 넣습니다. 프롬프트에 "참조 이미지는 얼굴만 따르고 배경색·옷·머리는 따라 하지 말 것"이 들어 있어요.</li>
+   <li>그래도 배경색이 참조 이미지를 따라가면, <b>얼굴만 보이게 잘라낸 이미지</b>를 참조로 쓰세요. 배경이 거의 안 보이면 색을 덜 따라해요.</li>
    <li>글만으로는 얼굴이 매번 조금씩 달라집니다. 수십 장을 같은 얼굴로 만들 거라면 Higgsfield <b>캐릭터 학습(Soul, 5~20장)</b>이 가장 확실합니다.</li>
   </ol></div>
   <p class="note">고정 안 되는 것: "PLAYLIST" 글자와 오른쪽 위 "nodnod club / SEOUL GROOVE / CAFE MOOD" 라벨, 화풍, 클로즈업 구도는 항상 같아요.</p>
@@ -135,7 +136,8 @@ pre{margin:0;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const FACE=`FIXED FACE (identical in every image; if a reference image is attached, copy its face, eye shape and proportions exactly): the same original Korean woman in her mid-20s in Seoul, 2026, not resembling any real person. Large sharp glossy anime eyes with strong highlights and dark irises, small nose, small lips, soft blush on the cheeks, the same face shape and features in every image.`;
+const FACE=`FIXED FACE (identical in every image; if a reference image is attached, copy its face, eye shape and proportions exactly): the same original Korean woman in her mid-20s in Seoul, 2026, not resembling any real person. Large sharp glossy anime eyes with strong highlights and dark irises, small nose, small lips, soft blush on the cheeks, the same face shape and features in every image.
+REFERENCE RULE: use the attached reference image ONLY for the face. Do NOT copy its background color, hairstyle, outfit, accessories, props, pose or text layout; follow the descriptions below for all of those.`;
 const R={
  hair:["black hair with see-through bangs, loose messy strands","short black bob with blunt bangs, tucked behind one ear","long black hair in a low messy ponytail with face-framing strands","dark brown wolf cut with shaggy layers","black half-up bun with loose strands","shoulder-length black hair with a middle part, slightly wavy","black hair in two low braids with wispy bangs","ash-brown long straight hair with curtain bangs","black hair under a loose knit beanie, strands escaping","short black pixie-ish cut with soft side bangs"],
  pose:["head tilted, leaning slightly toward the viewer, looking into the camera","chin resting on one hand, elbow on a table edge, looking up at the camera","looking back over her shoulder at the camera","cheek resting on folded arms as if on a desk, eyes toward the camera","adjusting her headphones with one hand, glancing at the camera","peeking over the top of the prop she holds, eyes to camera","three-quarter view, head turned slightly away, eyes sliding to the camera","leaning her temple against a hand, hair falling over her fingers"],
@@ -165,7 +167,7 @@ Accessories: ${R.acc[p.acc]}.
 Prop: ${R.prop[p.prop]}.
 Setting: Seoul, 2026 mood, but no scenery is shown.
 
-Background: ${b[1]} in a ${b[0]} tone, no scenery, no frame, no border.
+Background: ${b[1]} in a ${b[0]} tone (this background color overrides any color in the reference image), no scenery, no frame, no border.
 
 Text:
 - "PLAYLIST" in large condensed blocky white stencil-style letters with NO outline, laid directly over the lower part of the image, slightly overlapping the character.
@@ -197,6 +199,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if
  const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const w=getSelection();w.removeAllRanges();w.addRange(r);say("선택됨 · 길게 눌러 복사")};
  try{navigator.clipboard.writeText(el.textContent).then(()=>say("복사했어요"),sel)}catch(_){sel()}});
 $("#face").textContent=FACE;
-renderHist();render(false);island("썸네일 뽑기",lockedN()?lockedN()+"칸 고정":"");
+renderHist();
+let fresh=true;try{fresh=!localStorage.getItem("roller-app")}catch(e){}
+if(fresh){roll()}else{render(false);island("썸네일 뽑기",lockedN()?lockedN()+"칸 고정":"")}
 }
 </script>
