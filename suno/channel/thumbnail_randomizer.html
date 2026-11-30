@@ -1,0 +1,123 @@
+<title>nodnod club Thumbnail Roller</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* VOICE everyday tool
+   IDEA a slot machine for thumbnail prompts: the face stays locked, every other reel spins
+   PICTURE a row of reels (hair, pose, expression, outfit, accessory, prop, background) that land on new values each press, with the full prompt below
+   COLOUR burnt orange ground (the channel's thumbnail colour), cream ink, white panels in light, deep brown in dark
+   TYPE Inter Tight heavy + Inter
+   LAYOUT laptop: title and big roll button across, reels grid, prompt with copy; phone: title, button, reels stacked, prompt */
+:root{color-scheme:light dark;--bg:light-dark(#bc4527,#3a1a12);--ink:light-dark(#fff8ef,#fff1e6);--panel:light-dark(#fff8ef,#24120d);--pink:light-dark(#1f140f,#f6e7da);--mute:light-dark(#6b5446,#c7a998);--line:light-dark(#e8d5c4,#4a2a20);--lock:light-dark(#bc4527,#ff9a76)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:grid;gap:18px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+h1{font:800 clamp(32px,5vw,52px)/1.02 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0}
+.lede{margin:6px 0 0;max-width:60ch}
+.roll{font:800 20px "Inter Tight",sans-serif;background:var(--ink);color:#bc4527;border:0;border-radius:14px;padding:16px 28px;cursor:pointer;min-height:56px}
+.roll:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.reels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))}
+.reel{background:var(--panel);color:var(--pink);border-radius:12px;padding:12px 14px;display:grid;gap:6px;border:2px solid transparent}
+.reel.locked{border-color:var(--lock)}
+.reel .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:600}
+.reel .h label{display:flex;gap:6px;align-items:center;cursor:pointer;font-weight:500}
+.reel .h input{width:18px;height:18px;accent-color:#bc4527}
+.reel .v{font:600 16px/1.35 Inter,sans-serif}
+.panel{background:var(--panel);color:var(--pink);border-radius:14px;padding:16px 18px;display:grid;gap:10px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ph b{font:700 18px "Inter Tight",sans-serif}
+.copy{font:700 15px Inter,sans-serif;border:0;border-radius:10px;padding:10px 16px;background:#bc4527;color:#fff8ef;cursor:pointer;min-height:44px}
+pre{margin:0;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:light-dark(#f6ebdf,#170b07);border-radius:10px;padding:12px 14px;max-height:420px;overflow:auto}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.note{font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--pink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.reel.spin .v{animation:sp .35s ease-out}@keyframes sp{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}}
+</style>
+
+<div class="band"><div class="wrap">
+<div class="top">
+<div><h1>nodnod club<br>Thumbnail Roller</h1>
+<p class="lede">얼굴은 고정하고, 머리·자세·표정·옷·액세서리·소품·배경을 누를 때마다 새로 뽑습니다. 마음에 드는 칸은 '고정'에 체크하면 다음에도 유지됩니다.</p></div>
+<button class="roll" id="roll">새 조합 뽑기</button>
+</div>
+<div class="reels" id="reels"></div>
+<div class="panel">
+<div class="ph"><b>이미지 프롬프트</b><button class="copy" id="copy" data-copy="out">Copy</button></div>
+<pre id="out"></pre>
+</div>
+<div class="panel">
+<div class="ph"><b>얼굴 고정 블록 (매번 동일)</b><button class="copy" data-copy="face">Copy</button></div>
+<pre id="face"></pre>
+<p class="note">이 블록은 프롬프트 안에 이미 들어 있습니다. 다른 도구에 얼굴 설명만 따로 넣을 때 쓰세요.</p>
+</div>
+<div class="panel">
+<b>얼굴을 진짜로 고정하는 방법</b>
+<ol class="steps">
+<li>첫 장을 만들고, 얼굴이 가장 마음에 드는 이미지를 하나 고릅니다.</li>
+<li>다음부터는 그 이미지를 <b>참조 이미지(레퍼런스)</b>로 첨부하고 이 페이지의 프롬프트를 붙여 넣습니다. 프롬프트에 "reference image의 얼굴을 그대로"라는 문장이 들어 있습니다.</li>
+<li>참조 이미지 없이 글만으로는 얼굴이 매번 조금씩 달라집니다. 같은 얼굴로 수십 장을 만들 거라면 Higgsfield의 캐릭터 학습(Soul, 이미지 5~20장)이 가장 확실합니다.</li>
+</ol>
+</div>
+</div></div>
+<div class="toast" id="toast" hidden>Copied</div>
+
+<script>
+{
+const FACE=`FIXED FACE (identical in every image; if a reference image is attached, copy its face exactly): the same original Korean woman, mid-20s, not resembling any real person. Soft oval face with a slightly pointed chin, monolid-leaning almond eyes drawn large and glossy with strong highlights and dark brown irises, straight thin eyebrows, small straight nose, small full lips with a natural pink tint, light freckle-free skin with soft blush on the cheeks, one tiny mole under the left eye.`;
+const R={
+ hair:["black hair with see-through bangs, loose messy strands","short black bob with blunt bangs, tucked behind one ear","long black hair in a low messy ponytail with face-framing strands","dark brown wolf cut with shaggy layers","black half-up bun with loose strands","shoulder-length black hair with a middle part, slightly wavy","black hair in two low braids with wispy bangs","ash-brown long straight hair with curtain bangs","black hair under a loose knit beanie, strands escaping","short black pixie-ish cut with soft side bangs"],
+ pose:["head tilted, leaning slightly toward the viewer, looking into the camera","chin resting on one hand, elbow on a table edge, looking up at the camera","looking back over her shoulder at the camera","cheek resting on folded arms as if on a desk, eyes toward the camera","adjusting her headphones with one hand, glancing at the camera","peeking over the top of the prop she holds, eyes to camera","three-quarter view, head turned slightly away, eyes sliding to the camera","leaning her temple against a hand, hair falling over her fingers"],
+ expr:["cool, slightly sulky expression","sleepy half-closed eyes, unbothered","tiny smirk on one side of the mouth","blank calm stare","slight pout, mildly annoyed","soft quiet smile with eyes almost closed","one eyebrow raised, skeptical","just woke up, hazy and soft"],
+ outfit:["oversized pale blue sweatshirt","cream cable-knit sweater with a loose collar","charcoal hoodie with the hood down","washed denim jacket over a white t-shirt","olive bomber jacket over a grey tee","oversized striped button-up shirt","navy track jacket zipped halfway","mustard cardigan over a black turtleneck","fleece zip-up in sage tones","plaid flannel shirt over a white tank top"],
+ acc:["small silver earrings and big white over-ear headphones","tiny gold hoop earrings and retro silver on-ear headphones","silver ear cuff and black over-ear headphones around the neck","pearl stud earrings and wired white earbuds","round thin-frame glasses and cream over-ear headphones","small hair clips on the bangs and white over-ear headphones","thin silver chain necklace and grey over-ear headphones","a small adhesive bandage on the cheek and white over-ear headphones","layered silver rings and black wired headphones"],
+ prop:["a steaming coffee mug held near her face","an iced coffee cup with a straw","a paper cup of hot tea with a sleeve","a vinyl record held up beside her face","a cassette tape between two fingers","a small film camera in her hands","an open paperback book against her chin","a canned soda, cold and sweating","a tangerine she is peeling","a strawberry milk carton with a straw"],
+ bg:[["burnt orange","solid flat color"],["sage green","solid flat color"],["dusty pink","solid flat color"],["mustard yellow","solid flat color"],["cobalt blue","solid flat color"],["deep teal","flat color with a subtle halftone dot texture"],["lavender","flat color with a subtle halftone dot texture"],["brick red","two-tone diagonal split with a slightly darker shade of the same color"],["mint green","two-tone diagonal split with a slightly darker shade of the same color"],["charcoal navy","flat color with a few tiny hand-drawn stars"],["warm cream","flat color with a soft paper grain texture"],["tangerine","flat color with a soft paper grain texture"]]
+};
+const NAMES={hair:"머리 스타일",pose:"자세·구도",expr:"표정",outfit:"옷",acc:"액세서리·헤드폰",prop:"소품",bg:"배경"};
+const ORDER=["hair","pose","expr","outfit","acc","prop","bg"];
+let pick={},locked={},last={};
+try{locked=JSON.parse(localStorage.getItem("roll-lock")||"{}");pick=JSON.parse(localStorage.getItem("roll-pick")||"{}")}catch(e){}
+const rnd=(k)=>{const a=R[k];let i;do{i=Math.floor(Math.random()*a.length)}while(a.length>1&&i===last[k]);last[k]=i;return i};
+const val=k=>{const v=R[k][pick[k]];return k==="bg"?`${v[0]} (${v[1]})`:v};
+function build(){const b=R.bg[pick.bg];
+return `YouTube playlist thumbnail, 16:9, 2K.
+Japanese anime key-visual illustration style, like a modern lo-fi hip hop anime cover: thin expressive ink lines with varied line weight, loose hair strands, light pen hatching in the shadows, soft flat cel shading, slightly desaturated pastel colors, large sharp glossy anime eyes with strong highlights, small nose.
+
+${FACE}
+
+Extreme close-up composition: the face and shoulders fill most of the frame and are cropped at the edges. Pose: ${R.pose[pick.pose]}.
+Expression: ${R.expr[pick.expr]}.
+Hair: ${R.hair[pick.hair]}.
+Outfit: ${R.outfit[pick.outfit]}.
+Accessories: ${R.acc[pick.acc]}.
+Prop: ${R.prop[pick.prop]}.
+Setting: Seoul, 2026 mood, but no scenery is shown.
+
+Background: ${b[1]} in a ${b[0]} tone, no scenery, no frame, no border.
+
+Text:
+- "PLAYLIST" in large condensed blocky white stencil-style letters with NO outline, laid directly over the lower part of the image, slightly overlapping the character.
+- In the top-right corner, a small neat label block in white: the channel name "nodnod club" in bold lowercase sans-serif on the first line, and below it two small white serif lines: "SEOUL GROOVE" / "CAFE MOOD".
+No other text. Never write color names or color codes as text.
+Not photorealistic, no 3D, not western comic style, not chibi, no real brand logos, not a copy of any existing character.`}
+const reels=document.getElementById("reels");
+reels.innerHTML=ORDER.map(k=>`<div class="reel" id="r-${k}"><div class="h"><span>${NAMES[k]}</span><label for="l-${k}"><input type="checkbox" id="l-${k}">고정</label></div><div class="v" id="v-${k}"></div></div>`).join("");
+function show(spin){ORDER.forEach(k=>{const r=document.getElementById("r-"+k);document.getElementById("v-"+k).textContent=val(k);r.classList.toggle("locked",!!locked[k]);document.getElementById("l-"+k).checked=!!locked[k];if(spin&&!locked[k]){r.classList.remove("spin");void r.offsetWidth;r.classList.add("spin")}});
+ document.getElementById("out").textContent=build();try{localStorage.setItem("roll-pick",JSON.stringify(pick));localStorage.setItem("roll-lock",JSON.stringify(locked))}catch(e){}}
+function roll(){ORDER.forEach(k=>{if(!locked[k]||pick[k]===undefined)pick[k]=rnd(k)});show(true)}
+ORDER.forEach(k=>{if(pick[k]===undefined||pick[k]>=R[k].length)pick[k]=rnd(k)});
+document.getElementById("face").textContent=FACE;
+document.getElementById("roll").addEventListener("click",roll);
+reels.addEventListener("change",e=>{const k=e.target.id.slice(2);locked[k]=e.target.checked;show(false)});
+const toast=document.getElementById("toast");let tt;
+const say=m=>{toast.textContent=m;toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,1400)};
+document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;const el=document.getElementById(b.dataset.copy);
+ const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const w=getSelection();w.removeAllRanges();w.addRange(r);say("Selected — copy it")};
+ try{navigator.clipboard.writeText(el.textContent).then(()=>say("Copied"),sel)}catch(_){sel()}});
+show(false);
+}
+</script>
