@@ -1,0 +1,17 @@
+{
+  "name": "nodnod club 썸네일 뽑기",
+  "short_name": "썸네일 뽑기",
+  "description": "얼굴은 고정하고 머리·자세·표정·옷·액세서리·소품·배경을 누를 때마다 새로 뽑는 썸네일 프롬프트 앱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "lang": "ko",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
