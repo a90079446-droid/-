@@ -41,8 +41,8 @@ pre{margin:0;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace;white-space:
 <div class="band"><div class="wrap">
 <div class="top">
 <div><h1>nodnod club<br>Thumbnail Roller</h1>
-<p class="lede">얼굴은 고정하고, 머리·자세·표정·옷·액세서리·소품·배경을 누를 때마다 새로 뽑습니다. 마음에 드는 칸은 '고정'에 체크하면 다음에도 유지됩니다.</p></div>
-<button class="roll" id="roll">새 조합 뽑기</button>
+<p class="lede">얼굴과 화풍은 고정하고, 머리·자세·표정·옷·액세서리·소품·배경을 누를 때마다 새로 뽑습니다. 마음에 드는 칸은 '고정'에 체크하면 다음에도 유지됩니다. '원본 룩'은 처음 프롬프트의 모습(검은 시스루 뱅, 하늘색 맨투맨, 흰 헤드폰, 커피잔, 번트 오렌지 배경)으로 되돌립니다.</p></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="roll" id="roll">새 조합 뽑기</button><button class="roll" id="orig" style="background:transparent;color:var(--ink);border:2px solid var(--ink)">원본 룩</button></div>
 </div>
 <div class="reels" id="reels"></div>
 <div class="panel">
@@ -67,7 +67,7 @@ pre{margin:0;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace;white-space:
 
 <script>
 {
-const FACE=`FIXED FACE (identical in every image; if a reference image is attached, copy its face exactly): the same original Korean woman, mid-20s, not resembling any real person. Soft oval face with a slightly pointed chin, monolid-leaning almond eyes drawn large and glossy with strong highlights and dark brown irises, straight thin eyebrows, small straight nose, small full lips with a natural pink tint, light freckle-free skin with soft blush on the cheeks, one tiny mole under the left eye.`;
+const FACE=`FIXED FACE (identical in every image; if a reference image is attached, copy its face, eye shape and proportions exactly): the same original Korean woman in her mid-20s in Seoul, 2026, not resembling any real person. Large sharp glossy anime eyes with strong highlights and dark irises, small nose, small lips, soft blush on the cheeks, the same face shape and features in every image.`;
 const R={
  hair:["black hair with see-through bangs, loose messy strands","short black bob with blunt bangs, tucked behind one ear","long black hair in a low messy ponytail with face-framing strands","dark brown wolf cut with shaggy layers","black half-up bun with loose strands","shoulder-length black hair with a middle part, slightly wavy","black hair in two low braids with wispy bangs","ash-brown long straight hair with curtain bangs","black hair under a loose knit beanie, strands escaping","short black pixie-ish cut with soft side bangs"],
  pose:["head tilted, leaning slightly toward the viewer, looking into the camera","chin resting on one hand, elbow on a table edge, looking up at the camera","looking back over her shoulder at the camera","cheek resting on folded arms as if on a desk, eyes toward the camera","adjusting her headphones with one hand, glancing at the camera","peeking over the top of the prop she holds, eyes to camera","three-quarter view, head turned slightly away, eyes sliding to the camera","leaning her temple against a hand, hair falling over her fingers"],
@@ -85,7 +85,7 @@ const rnd=(k)=>{const a=R[k];let i;do{i=Math.floor(Math.random()*a.length)}while
 const val=k=>{const v=R[k][pick[k]];return k==="bg"?`${v[0]} (${v[1]})`:v};
 function build(){const b=R.bg[pick.bg];
 return `YouTube playlist thumbnail, 16:9, 2K.
-Japanese anime key-visual illustration style, like a modern lo-fi hip hop anime cover: thin expressive ink lines with varied line weight, loose hair strands, light pen hatching in the shadows, soft flat cel shading, slightly desaturated pastel colors, large sharp glossy anime eyes with strong highlights, small nose.
+Japanese anime key-visual illustration style, like a modern lo-fi hip hop anime cover: thin expressive ink lines with varied line weight, loose messy hair strands flying, light pen hatching in the shadows, soft flat cel shading, slightly desaturated pastel colors, large sharp glossy anime eyes with strong highlights, small nose. Overall attitude: cool and slightly sulky, effortlessly chic.
 
 ${FACE}
 
@@ -112,6 +112,7 @@ function roll(){ORDER.forEach(k=>{if(!locked[k]||pick[k]===undefined)pick[k]=rnd
 ORDER.forEach(k=>{if(pick[k]===undefined||pick[k]>=R[k].length)pick[k]=rnd(k)});
 document.getElementById("face").textContent=FACE;
 document.getElementById("roll").addEventListener("click",roll);
+document.getElementById("orig").addEventListener("click",()=>{ORDER.forEach(k=>{pick[k]=0;last[k]=0});show(true)});
 reels.addEventListener("change",e=>{const k=e.target.id.slice(2);locked[k]=e.target.checked;show(false)});
 const toast=document.getElementById("toast");let tt;
 const say=m=>{toast.textContent=m;toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,1400)};
